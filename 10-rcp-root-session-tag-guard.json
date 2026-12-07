@@ -1,0 +1,65 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyTagAdminAndDeployPassSessionEnv",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "sts:TagSession",
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEqualsIgnoreCase": {
+          "aws:TagKeys": "env"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/data-perimeter/tag-admin",
+            "arn:aws:iam::*:role/data-perimeter/role-deployer"
+          ]
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "OnlyTagAdminPassesSessionExceptionTag",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "sts:TagSession",
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEqualsIgnoreCase": {
+          "aws:TagKeys": "dp:exclude:env"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": "arn:aws:iam::*:role/data-perimeter/tag-admin"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "SessionEnvTagsOnlyFromOurOrg",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "sts:TagSession",
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEqualsIgnoreCase": {
+          "aws:TagKeys": [
+            "env",
+            "dp:exclude:env"
+          ]
+        },
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalOrgID": "o-exampleorgid"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    }
+  ]
+}

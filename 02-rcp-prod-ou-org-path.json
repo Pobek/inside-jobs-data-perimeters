@@ -1,0 +1,122 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "S3StaysInProdOU",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": "*",
+      "Condition": {
+        "ForAllValues:StringNotLike": {
+          "aws:PrincipalOrgPaths": "o-exampleorgid/r-ab12/ou-ab12-11111111/ou-ab12-22222222/*"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::666666666666:role/data-perimeter/break-glass",
+            "<report-job role ARN>",
+            "arn:aws:iam::444444444444:role/data-perimeter/tag-admin",
+            "arn:aws:iam::666666666666:role/aws-reserved/sso.amazonaws.com/eu-west-1/AWSReservedSSO_SecOps_????????????????"
+          ]
+        },
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalAccount": "555555555555",
+          "aws:ResourceTag/dp:exclude:env": "true"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "S3CallersFromOurOrgOnly",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalOrgID": "o-exampleorgid",
+          "aws:PrincipalAccount": "555555555555"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "ServicesActOnlyForOurOrg",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "aws:SourceOrgID": "o-exampleorgid"
+        },
+        "Null": {
+          "aws:SourceAccount": "false"
+        },
+        "Bool": {
+          "aws:PrincipalIsAWSService": "true"
+        }
+      }
+    },
+    {
+      "Sid": "OnlyTagAdminSetsBucketExceptionTag",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:TagResource",
+        "s3:UntagResource",
+        "s3:CreateBucket"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEqualsIgnoreCase": {
+          "aws:TagKeys": "dp:exclude:env"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": "arn:aws:iam::*:role/data-perimeter/tag-admin"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "OnlyTagAdminSwitchesBucketAbac",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:PutBucketAbac",
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": "arn:aws:iam::*:role/data-perimeter/tag-admin"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "TagAdminOnlyFromOurOrg",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:TagResource",
+        "s3:UntagResource",
+        "s3:PutBucketAbac"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnLike": {
+          "aws:PrincipalArn": "arn:aws:iam::*:role/data-perimeter/tag-admin"
+        },
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalOrgID": "o-exampleorgid"
+        }
+      }
+    }
+  ]
+}

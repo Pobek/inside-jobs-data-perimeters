@@ -1,0 +1,96 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyProvisioningChangesPerimeterRoles",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:UpdateRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:PutRolePermissionsBoundary",
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:TagRole",
+        "iam:UntagRole"
+      ],
+      "Resource": [
+        "arn:aws:iam::*:role/data-perimeter/*",
+        "<provisioning role ARN>"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": "<provisioning role ARN>"
+        }
+      }
+    },
+    {
+      "Sid": "NoDelegatedAdminChangesPerimeterPolicies",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:DetachPolicy",
+        "organizations:UpdatePolicy",
+        "organizations:DeletePolicy",
+        "organizations:DisablePolicyType"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "organizations:PolicyType": [
+            "SERVICE_CONTROL_POLICY",
+            "RESOURCE_CONTROL_POLICY",
+            "TAG_POLICY"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "NoLeavingTheOrgOrChangingWhoSignsIn",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:LeaveOrganization",
+        "sso:AssociateDirectory",
+        "sso:DisassociateDirectory",
+        "sso:CreateInstanceAccessControlAttributeConfiguration",
+        "sso:UpdateInstanceAccessControlAttributeConfiguration",
+        "sso-directory:CreateExternalIdPConfigurationForDirectory",
+        "sso-directory:UpdateExternalIdPConfigurationForDirectory",
+        "sso-directory:EnableExternalIdPConfigurationForDirectory",
+        "sso-directory:DisableExternalIdPConfigurationForDirectory",
+        "sso-directory:ImportExternalIdPCertificate",
+        "sso-directory:CreateBearerToken",
+        "sso-directory:AddMemberToGroup"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NoDelegatedAdminChangesSecOps",
+      "Effect": "Deny",
+      "Action": [
+        "sso:CreateAccountAssignment",
+        "sso:DeleteAccountAssignment",
+        "sso:ProvisionPermissionSet",
+        "sso:UpdatePermissionSet",
+        "sso:DeletePermissionSet",
+        "sso:PutInlinePolicyToPermissionSet",
+        "sso:DeleteInlinePolicyFromPermissionSet",
+        "sso:AttachManagedPolicyToPermissionSet",
+        "sso:DetachManagedPolicyFromPermissionSet",
+        "sso:AttachCustomerManagedPolicyReferenceToPermissionSet",
+        "sso:DetachCustomerManagedPolicyReferenceFromPermissionSet",
+        "sso:PutPermissionsBoundaryToPermissionSet",
+        "sso:DeletePermissionsBoundaryFromPermissionSet",
+        "identitystore:CreateGroupMembership"
+      ],
+      "Resource": [
+        "<SecOps permission set ARN>",
+        "arn:aws:sso:::account/666666666666",
+        "<SecOps group ARN>"
+      ]
+    }
+  ]
+}

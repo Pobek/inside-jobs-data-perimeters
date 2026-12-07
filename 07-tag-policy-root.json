@@ -1,0 +1,30 @@
+{
+  "tags": {
+    "env": {
+      "tag_key": {
+        "@@assign": "env",
+        "@@operators_allowed_for_child_policies": [
+          "@@none"
+        ]
+      },
+      "tag_value": {
+        "@@assign": [
+          "prod",
+          "staging",
+          "dev"
+        ],
+        "@@operators_allowed_for_child_policies": [
+          "@@none"
+        ]
+      },
+      "enforced_for": {
+        "@@assign": [
+          "secretsmanager:ALL_SUPPORTED"
+        ],
+        "@@operators_allowed_for_child_policies": [
+          "@@append"
+        ]
+      }
+    }
+  }
+}

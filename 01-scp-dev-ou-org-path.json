@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DevReachesOnlyDevS3",
+      "Effect": "Deny",
+      "Action": [
+        "s3:*",
+        "s3express:*"
+      ],
+      "NotResource": [
+        "arn:aws:s3:::<aws-owned-bucket>",
+        "arn:aws:s3:::<aws-owned-bucket>/*",
+        "arn:aws:s3:::<vendor-bucket>",
+        "arn:aws:s3:::<vendor-bucket>/*"
+      ],
+      "Condition": {
+        "ForAllValues:StringNotLike": {
+          "aws:ResourceOrgPaths": "o-exampleorgid/r-ab12/ou-ab12-11111111/ou-ab12-33333333/*"
+        },
+        "StringNotEqualsIfExists": {
+          "aws:ResourceAccount": "444444444444",
+          "aws:PrincipalTag/dp:exclude:env": "true"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/data-perimeter/break-glass",
+            "arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/eu-west-1/AWSReservedSSO_SecOps_????????????????"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "VendorBucketsOnlyInVendorAccount",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::<vendor-bucket>",
+        "arn:aws:s3:::<vendor-bucket>/*"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "aws:ResourceAccount": "777777777777"
+        }
+      }
+    }
+  ]
+}

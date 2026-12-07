@@ -1,0 +1,181 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyOrgAdminMovesAccountsOrChangesOrgPolicies",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:MoveAccount",
+        "organizations:RemoveAccountFromOrganization",
+        "organizations:DetachPolicy",
+        "organizations:UpdatePolicy",
+        "organizations:DeletePolicy",
+        "organizations:DisablePolicyType",
+        "organizations:PutResourcePolicy",
+        "organizations:DeleteResourcePolicy"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "<org-admin role ARN>",
+            "<control tower admin role ARN>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "NoPerimeterRolesInManagementAccount",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:UpdateRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:PutRolePermissionsBoundary",
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:TagRole",
+        "iam:UntagRole"
+      ],
+      "Resource": "arn:aws:iam::*:role/data-perimeter/*"
+    },
+    {
+      "Sid": "OnlyOrgAdminCreatesPrincipalsAccountsOrStackSets",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole",
+        "iam:CreateUser",
+        "cloudformation:CreateStackSet",
+        "cloudformation:UpdateStackSet",
+        "cloudformation:CreateStackInstances",
+        "cloudformation:UpdateStackInstances",
+        "servicecatalog:ProvisionProduct",
+        "servicecatalog:UpdateProvisionedProduct",
+        "servicecatalog:TerminateProvisionedProduct",
+        "controltower:CreateManagedAccount"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "<org-admin role ARN>",
+            "<control tower admin role ARN>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "OnlyOrgAdminDetachesThisPolicy",
+      "Effect": "Deny",
+      "Action": [
+        "iam:DetachRolePolicy",
+        "iam:DetachUserPolicy",
+        "iam:DetachGroupPolicy"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnLike": {
+          "iam:PolicyARN": "arn:aws:iam::*:policy/data-perimeter/*"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "<org-admin role ARN>",
+            "<control tower admin role ARN>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "OnlyOrgAdminEditsThisPolicyOrTheAdminRoles",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicyVersion",
+        "iam:SetDefaultPolicyVersion",
+        "iam:DeletePolicyVersion",
+        "iam:DeletePolicy",
+        "iam:DeleteRole",
+        "iam:UpdateRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:PutRolePermissionsBoundary",
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:TagRole",
+        "iam:UntagRole"
+      ],
+      "Resource": [
+        "arn:aws:iam::*:policy/data-perimeter/*",
+        "<org-admin role ARN>",
+        "<control tower admin role ARN>"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "<org-admin role ARN>",
+            "<control tower admin role ARN>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "OnlyOrgAdminDelegatesStackSetsOrIdentityCenter",
+      "Effect": "Deny",
+      "Action": "organizations:RegisterDelegatedAdministrator",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "organizations:ServicePrincipal": [
+            "member.org.stacksets.cloudformation.amazonaws.com",
+            "sso.amazonaws.com"
+          ]
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "<org-admin role ARN>",
+            "<control tower admin role ARN>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "OnlyOrgAdminAdministersIdentityCenterHere",
+      "Effect": "Deny",
+      "Action": [
+        "sso:Create*",
+        "sso:Update*",
+        "sso:Delete*",
+        "sso:Put*",
+        "sso:Attach*",
+        "sso:Detach*",
+        "sso:Provision*",
+        "sso:Associate*",
+        "sso:Disassociate*",
+        "sso-directory:Create*",
+        "sso-directory:Update*",
+        "sso-directory:Delete*",
+        "sso-directory:Enable*",
+        "sso-directory:Disable*",
+        "sso-directory:Import*",
+        "sso-directory:AddMemberToGroup",
+        "identitystore:Create*",
+        "identitystore:Update*",
+        "identitystore:Delete*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "<org-admin role ARN>",
+            "<control tower admin role ARN>"
+          ]
+        }
+      }
+    }
+  ]
+}
